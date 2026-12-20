@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vườn Chiến 2P — Cây vs Zombie Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <!-- LOBBY SCREEN -->
+  <section class="screen lobby-screen" id="lobbyScreen">
+    <div class="lobby-card">
+      <div class="lobby-badge">🎮 Game Đối Kháng 2 Người</div>
+      <h1 class="lobby-title">
+        <span class="t-plant">CÂY</span>
+        <span class="t-vs">VS</span>
+        <span class="t-zombie">ZOMBIE</span>
+      </h1>
+      <p class="lobby-sub">1 người giữ vườn phe <strong>Cây</strong>, 1 người dẫn quân phe <strong>Zombie</strong>. Chơi online bằng mã phòng hoặc đấu ngay trên 1 máy!</p>
+
+      <!-- Mode Tabs -->
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-tab="online" type="button">🌐 Chơi Online</button>
+        <button class="mode-tab" data-tab="local" type="button">👥 2 Người (1 máy)</button>
+        <button class="mode-tab" data-tab="solo" type="button">🤖 Đấu với Máy</button>
+      </div>
+
+      <!-- TAB: ONLINE -->
+      <div class="tab-panel" id="tabOnline">
+        <div class="online-grid">
+          <div class="online-box plant-box">
+            <h3>🌻 Tạo phòng (Phe Cây)</h3>
+            <p>Bạn sẽ là Chủ phòng cầm phe Cây. Gửi mã phòng cho bạn bè để vào phe Zombie.</p>
+            <button class="gbtn gbtn-green" id="createRoomBtn" type="button">Tạo phòng Online</button>
+            <div class="room-code-box" id="roomCodeArea" hidden>
+              <span class="room-label">Mã phòng của bạn:</span>
+              <div class="code-row">
+                <strong id="hostRoomCode">------</strong>
+                <button class="mini-btn" id="copyRoomCodeBtn" type="button">Sao chép</button>
+                <button class="mini-btn" id="copyRoomLinkBtn" type="button">Link</button>
+              </div>
+              <p class="waiting-text" id="hostStatusText">Đang chờ người chơi phe Zombie tham gia...</p>
+            </div>
+          </div>
+
+          <div class="online-box zombie-box">
+            <h3>🧟 Vào phòng (Phe Zombie)</h3>
+            <p>Nhập mã phòng từ bạn bè để vào ngay bên phải bản đồ và điều khiển phe Zombie.</p>
+            <div class="join-row">
+              <input id="joinCodeInput" class="ginput" type="text" placeholder="Ví dụ: PVZ482" maxlength="10" autocomplete="off" />
+              <button class="gbtn gbtn-purple" id="joinRoomBtn" type="button">Vào trận</button>
+            </div>
+            <p class="waiting-text" id="guestStatusText"></p>
+          </div>
+        </div>
+        <div class="hint-strip">
+          💡 Không cần server riêng! Kết nối trực tiếp P2P qua WebRTC (PeerJS). Nếu mở 2 tab trên cùng 1 máy cũng có thể chơi ngay với nhau.
+        </div>
+      </div>
+
+      <!-- TAB: LOCAL 2P -->
+      <div class="tab-panel" id="tabLocal" hidden>
+        <div class="local-info">
+          <div class="ctrl-card plant-box">
+            <h3>🌻 Người chơi 1 — Phe Cây</h3>
+            <ul>
+              <li>Dùng <strong>Chuột</strong> chọn thẻ cây &amp; bấm vào ô cỏ bên trái (cột 1–6) để trồng.</li>
+              <li>Click trực tiếp vào <strong>Nắng rơi</strong> để thu nhanh (hoặc tự vào kho sau 8s).</li>
+              <li>Phím tắt chọn nhanh cây: <code>Q W E R T</code>, Xẻng: <code>X</code>.</li>
+            </ul>
+          </div>
+          <div class="ctrl-card zombie-box">
+            <h3>🧟 Người chơi 2 — Phe Zombie</h3>
+            <ul>
+              <li>Dùng phím <code>1 2 3 4 5</code> chọn đơn vị Zombie / Bia Mộ.</li>
+              <li>Phím <code>↑</code> / <code>↓</code> chọn hàng cỏ (1–5), bấm <code>Enter</code> hoặc <code>Space</code> để thả!</li>
+              <li>Có thể dùng chung chuột bấm vào cột 7–9 nếu chơi thay phiên.</li>
+            </ul>
+          </div>
+        </div>
+        <button class="gbtn gbtn-gold start-big-btn" id="startLocalBtn" type="button">⚔️ Bắt đầu trận 2 người ngay!</button>
+      </div>
+
+      <!-- TAB: SOLO -->
+      <div class="tab-panel" id="tabSolo" hidden>
+        <div class="solo-grid">
+          <button class="solo-card plant-box" id="startSoloPlantBtn" type="button">
+            <span class="solo-emoji">🌻</span>
+            <strong>Cầm Phe Cây</strong>
+            <span>Bảo vệ khu vườn 3 phút trước đội quân Zombie AI</span>
+          </button>
+          <button class="solo-card zombie-box" id="startSoloZombieBtn" type="button">
+            <span class="solo-emoji">🧟</span>
+            <strong>Cầm Phe Zombie</strong>
+            <span>Thả bia mộ kiếm não &amp; xuyên thủng hàng cây AI</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lobby-footer">
+        <a href="../index.html" class="back-link">← Quay lại trang chính</a>
+        <span class="version-tag">v1.0 · WebRTC P2P + Canvas</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section class="screen game-screen" id="gameScreen" hidden>
+    <!-- Top HUD -->
+    <header class="game-hud">
+      <div class="hud-side hud-plant">
+        <div class="res-pill sun-pill" title="Nắng (Tài nguyên phe Cây)">
+          <span class="res-icon">☀️</span>
+          <strong id="sunCount">150</strong>
+        </div>
+        <div class="role-chip" id="plantRoleChip">Cây</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="timer-box" id="timerBox">
+          <span class="timer-label" id="waveLabel">Còn lại</span>
+          <strong id="gameTimer">03:00</strong>
+        </div>
+        <div class="net-pill" id="netStatusPill">Offline</div>
+      </div>
+
+      <div class="hud-side hud-zombie">
+        <div class="role-chip role-z" id="zombieRoleChip">Zombie</div>
+        <div class="res-pill brain-pill" title="Não (Tài nguyên phe Zombie)">
+          <span class="res-icon">🧠</span>
+          <strong id="brainCount">125</strong>
+        </div>
+        <button class="hud-icon-btn" id="soundToggleBtn" type="button" title="Bật/Tắt âm thanh">🔊</button>
+        <button class="hud-icon-btn" id="leaveGameBtn" type="button" title="Thoát về sảnh">✕</button>
+      </div>
+    </header>
+
+    <!-- Unit Deck Bar -->
+    <div class="deck-bar" id="deckBar">
+      <div class="deck-group plant-deck" id="plantDeck"></div>
+      <div class="deck-divider" id="deckDivider"></div>
+      <div class="deck-group zombie-deck" id="zombieDeck"></div>
+    </div>
+
+    <!-- Canvas Arena -->
+    <div class="arena-wrap">
+      <canvas id="gameCanvas" width="1080" height="580"></canvas>
+      <div class="wave-banner" id="waveBanner" hidden>⚡ ĐỢT TẤN CÔNG CUỐI! TÀI NGUYÊN ×1.5</div>
+      <div class="arena-hint" id="arenaHint"></div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="result-backdrop" id="resultModal" hidden>
+      <div class="result-card">
+        <div class="result-emoji" id="resultEmoji">🏆</div>
+        <h2 id="resultTitle">Phe Cây chiến thắng!</h2>
+        <p id="resultSub">Bạn đã bảo vệ khu vườn thành công trong 3 phút!</p>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-actions">
+          <button class="gbtn gbtn-green" id="rematchBtn" type="button">🔄 Đấu lại</button>
+          <button class="gbtn gbtn-dark" id="backLobbyBtn" type="button">Về sảnh chính</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <!-- PeerJS for true P2P online multiplayer (with graceful BroadcastChannel fallback) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
